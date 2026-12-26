@@ -1,3 +1,4 @@
+#include <dlfcn.h>
 #include <QImageReader>
 #include <QPainter>
 #include <QPainterPath>
@@ -73,6 +74,11 @@ public:
         connect(&v, &QFileSystemWatcher::directoryChanged, this, &Sistema::temaChanged);
     }
     QVariantMap tema() const { return leer(carpeta + "/shell.json"); }
+    // Qt 6.8 declara «quality» sin escritura en QML. Solo Cámara tiene cargada esta biblioteca.
+    Q_INVOKABLE void fotoFina(QObject *toma) {
+        if (!toma || !toma->inherits("QImageCapture")) return;
+        if (void *b = dlopen("libQt6Multimedia.so.6", RTLD_LAZY)) if (void *f = dlsym(b, "_ZN13QImageCapture10setQualityENS_7QualityE")) reinterpret_cast<void (*)(QObject *, int)>(f)(toma, 4);
+    }
     Q_INVOKABLE void copiar(const QString &t) { QGuiApplication::clipboard()->setText(t); }
     Q_INVOKABLE QString pegar() { return QGuiApplication::clipboard()->text(); }
     Q_INVOKABLE void abrir(const QString &que) { correr({"open", que}); }
