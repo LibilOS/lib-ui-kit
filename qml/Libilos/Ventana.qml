@@ -53,6 +53,8 @@ Window {
         property var lista: []
         property var actual: null
         function poner(c, props) {
+            // El campo de la página anterior suelta el teclado; la nueva lo pide si lo necesita.
+            const f = v.activeFocusItem; if (f && f.cursorPosition !== undefined) f.focus = false
             const o = c.createObject(pila, Object.assign({ width: Qt.binding(() => pila.width), height: Qt.binding(() => pila.height) }, props))
             if (!o) { console.warn(c.errorString()); return null }
             if (actual) actual.visible = false
