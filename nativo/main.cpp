@@ -1,3 +1,7 @@
+#include <QImageReader>
+#include <QPainter>
+#include <QPainterPath>
+#include <QQuickImageProvider>
 // Anfitrión de las apps de LibilOS: abre la interfaz QML de una app y la une con su núcleo,
 // que es otro proceso. Hablan con una línea de JSON por mensaje.
 #include <QClipboard>
@@ -116,6 +120,38 @@ private:
     QFileSystemWatcher v;
 };
 
+// Imágenes recortadas y con las esquinas del sistema, decodificadas al tamaño que se verá.
+// El id es base64url de «ruta|ancho|alto|radio|ajuste».
+class Fotos : public QQuickImageProvider {
+public:
+    Fotos() : QQuickImageProvider(QQuickImageProvider::Image, QQmlImageProviderBase::ForceAsynchronousImageLoading) {}
+    QImage requestImage(const QString &id, QSize *t, const QSize &) override {
+        const QStringList p = QString::fromUtf8(QByteArray::fromPercentEncoding(id.toUtf8())).split(QLatin1Char('|'));
+        if (p.size() < 5) return {};
+        const int n = p.size();
+        const QString ruta = p.mid(0, n - 4).join(QLatin1Char('|'));
+        const int w = qBound(1, p[n - 4].toInt(), 2400), h = qBound(1, p[n - 3].toInt(), 4000);
+        const qreal r = p[n - 2].toDouble();
+        QImageReader l(ruta);
+        l.setDecideFormatFromContent(true); l.setAutoTransform(true);
+        QSize o = l.size();
+        const bool giro = l.transformation() & QImageIOHandler::TransformationRotate90;
+        if (o.isValid()) l.setScaledSize(o.scaled(giro ? QSize(h, w) : QSize(w, h), Qt::KeepAspectRatioByExpanding).boundedTo(o));
+        QImage i = l.read();
+        if (i.isNull()) return {};
+        QImage f(w, h, QImage::Format_ARGB32_Premultiplied); f.fill(Qt::transparent);
+        const QSize e = i.size().scaled(w, h, Qt::KeepAspectRatioByExpanding);
+        QPainter d(&f); d.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+        const qreal b = r * 0.33;
+        QPainterPath c; c.moveTo(r, 0); c.lineTo(w - r, 0); c.arcTo(w - 2 * r, 0, 2 * r, 2 * r, 90, -90); c.lineTo(w, h - r); c.arcTo(w - 2 * r, h - 2 * r, 2 * r, 2 * r, 0, -90); c.lineTo(b, h); c.arcTo(0, h - 2 * b, 2 * b, 2 * b, 270, -90); c.lineTo(0, r); c.arcTo(0, 0, 2 * r, 2 * r, 180, -90); c.closeSubpath();
+        // Pintar con la imagen como relleno suaviza el borde; recortar no.
+        QTransform m; m.translate((w - e.width()) / 2.0, (h - e.height()) / 2.0); m.scale(e.width() / qreal(i.width()), e.height() / qreal(i.height()));
+        QBrush q(i); q.setTransform(m); d.fillPath(c, q); d.end();
+        if (t) *t = f.size();
+        return f;
+    }
+};
+
 int main(int argc, char **argv) {
     if (argc < 2) { qCritical("Uso: libilos-app CARPETA [argumentos]"); return 2; }
     const QString base = QDir(QString::fromLocal8Bit(argv[1])).absolutePath();
@@ -145,6 +181,7 @@ int main(int argc, char **argv) {
     if (const QString r = qEnvironmentVariable("LIBILOS_NUCLEO"); !r.isEmpty()) ruta = r;
     Nucleo n(ruta);
     QQmlApplicationEngine e;
+    e.addImageProvider(QStringLiteral("foto"), new Fotos);
     e.addImportPath(kit + "/qml");
     e.rootContext()->setContextProperty("nucleo", &n);
     e.rootContext()->setContextProperty("sistema", &s);

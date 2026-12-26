@@ -3,8 +3,10 @@
 pub mod alarmas;
 pub mod bus;
 pub mod contactos;
+pub mod medios;
 pub mod texto;
 pub mod tipos;
+pub mod widget;
 
 pub use jiff;
 pub use rusqlite;
