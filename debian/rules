@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+export CARGO_TARGET_DIR ?= $(CURDIR)/target
+%:
+	dh $@
+override_dh_auto_configure:
+override_dh_auto_clean:
+override_dh_auto_build:
+	cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build
+override_dh_auto_test:
+	cd rust && cargo test --release --locked
+override_dh_auto_install:
+	install -D -m755 build/libilos-app debian/libilos-kit/usr/bin/libilos-app
+	install -d debian/libilos-kit/usr/share/libilos/kit
+	cp -r qml fuentes debian/libilos-kit/usr/share/libilos/kit/
+	install -D -m644 fuentes/OFL.txt debian/libilos-kit/usr/share/doc/libilos-kit/copyright-Gabarito
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym

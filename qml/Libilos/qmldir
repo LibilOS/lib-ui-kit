@@ -1,0 +1,26 @@
+module Libilos
+Avatar 1.0 Avatar.qml
+Boton 1.0 Boton.qml
+Campo 1.0 Campo.qml
+CampoLargo 1.0 CampoLargo.qml
+Cuarto 1.0 Cuarto.qml
+Deslizador 1.0 Deslizador.qml
+Dialogo 1.0 Dialogo.qml
+Elector 1.0 Elector.qml
+ElegirHora 1.0 ElegirHora.qml
+singleton Fecha 1.0 Fecha.qml
+Fila 1.0 Fila.qml
+Grupo 1.0 Grupo.qml
+singleton Iconos 1.0 Iconos.qml
+Pagina 1.0 Pagina.qml
+Pestanas 1.0 Pestanas.qml
+Pieza 1.0 Pieza.qml
+Redondo 1.0 Redondo.qml
+Rueda 1.0 Rueda.qml
+singleton Tema 1.0 Tema.qml
+Texto 1.0 Texto.qml
+Toque 1.0 Toque.qml
+Trazo 1.0 Trazo.qml
+Vacio 1.0 Vacio.qml
+Ventana 1.0 Ventana.qml
+Interruptor 1.0 Interruptor.qml

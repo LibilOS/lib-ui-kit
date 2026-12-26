@@ -1,0 +1,15 @@
+[package]
+name = "libilos-kit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+resolver = "3"
+license = "GPL-3.0-or-later"
+description = "Piezas comunes de los núcleos de las apps de LibilOS"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = "0.32"
+jiff = "0.2"
+zbus = { version = "5", features = ["blocking-api"] }

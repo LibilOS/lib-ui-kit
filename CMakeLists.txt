@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(libilos-kit CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Gui Qml Quick Network)
+add_executable(libilos-app nativo/main.cpp)
+target_link_libraries(libilos-app PRIVATE Qt6::Quick Qt6::Qml Qt6::Network Qt6::Gui)
