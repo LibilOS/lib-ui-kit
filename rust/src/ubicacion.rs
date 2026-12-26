@@ -13,6 +13,10 @@ pub struct Lugar {
 }
 /// `nivel`: 4 ciudad, 6 calle, 8 exacta. `avisa` recibe cada mejora; si devuelve falso, termina.
 pub fn seguir(app: &str, nivel: u32, espera: Duration, mut avisa: impl FnMut(Lugar) -> bool) -> R {
+    // La respuesta de la persona se revisa también aquí, no solo en la ventana.
+    if crate::leer_json(&crate::datos().join("permisos.json"))[format!("{app}.desktop")]["ubicacion"] != true {
+        return Err("Falta el permiso de ubicación. Puedes darlo en Ajustes, Privacidad.".into());
+    }
     let mal = |x: String| if x.contains("AccessDenied") { "La ubicación está desactivada en Ajustes.".to_string() } else if x.contains("ServiceUnknown") || x.contains("NameHasNoOwner") { "Falta el servicio de ubicación.".into() } else { bus::explicar(&x) };
     let c = bus::sistema()?;
     let m = bus::proxy(&c, D, "/org/freedesktop/GeoClue2/Manager", &format!("{D}.Manager"))?;

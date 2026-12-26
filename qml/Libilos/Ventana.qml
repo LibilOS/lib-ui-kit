@@ -23,6 +23,13 @@ Window {
     }
     function avisar(t, accion) { avisoTexto = t; avisoAccion = accion || null; fin.interval = accion ? 6000 : 3200; fin.restart() }
     function preguntar(o) { dialogo.abrir(o) }
+    // Pregunta la primera vez y recuerda la respuesta. Se cambia en Ajustes, Privacidad.
+    function conPermiso(cual, para, hacer) {
+        const n = ({ camara: "la cámara", microfono: "el micrófono", ubicacion: "tu ubicación", contactos: "tus contactos" })[cual] || cual, e = sistema.permiso(cual)
+        if (e === "si") hacer()
+        else if (e === "no") preguntar({ titulo: "Sin permiso para usar " + n, texto: "Puedes cambiarlo en Ajustes.", opciones: [{ n: "Abrir Ajustes", f: () => sistema.lanzar("org.libilos.Ajustes", ["privacidad"]) }, { n: "Ahora no" }] })
+        else preguntar({ titulo: "¿Permitir que " + sistema.app.nombre + " use " + n + "?", texto: para, opciones: [{ n: "Permitir", f: () => { sistema.darPermiso(cual, true); hacer() } }, { n: "No permitir", f: () => sistema.darPermiso(cual, false) }] })
+    }
     // compartir({ texto }) o compartir({ archivos: [rutas], tipo }). La hoja muestra las apps que lo aceptan.
     function compartir(o) {
         const uris = o.archivos ? o.archivos.map(r => r.includes("://") ? r : "file://" + encodeURI(r).replace(/#/g, "%23").replace(/\?/g, "%3F")) : ["libilos-texto:" + encodeURIComponent(o.texto)]

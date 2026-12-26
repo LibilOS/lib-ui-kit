@@ -17,6 +17,7 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QProcess>
+#include <QSaveFile>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -82,7 +83,19 @@ public:
     Q_INVOKABLE void copiar(const QString &t) { QGuiApplication::clipboard()->setText(t); }
     Q_INVOKABLE QString pegar() { return QGuiApplication::clipboard()->text(); }
     Q_INVOKABLE void abrir(const QString &que) { correr({"open", que}); }
-    Q_INVOKABLE void lanzar(const QString &escritorio, const QStringList &uris = {}) {
+    // Mismo archivo que muestra Ajustes en Privacidad: {"id.desktop": {"camara": true}}.
+    Q_INVOKABLE QString permiso(const QString &cual) const {
+        const auto v = leer(permisos()).value(app["id"].toString() + ".desktop").toMap().value(cual);
+        return !v.isValid() ? "falta" : v.toBool() ? "si" : "no";
+    }
+    Q_INVOKABLE void darPermiso(const QString &cual, bool si) {
+        QVariantMap t = leer(permisos()); const QString k = app["id"].toString() + ".desktop"; QVariantMap m = t[k].toMap(); m[cual] = si; t[k] = m;
+        QDir().mkpath(QFileInfo(permisos()).path()); QSaveFile f(permisos());
+        if (f.open(QIODevice::WriteOnly)) { f.write(QJsonDocument(QJsonObject::fromVariantMap(t)).toJson(QJsonDocument::Compact)); f.commit(); }
+    }
+    static QString permisos() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/libilos/permisos.json"; }
+    Q_INVOKABLE void lanzar(QString escritorio, const QStringList &uris = {}) {
+        if (escritorio.endsWith(".desktop")) escritorio.chop(8);
         for (const auto &d : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
             if (const QString f = d + "/applications/" + escritorio + ".desktop"; QFile::exists(f)) { correr(QStringList{"launch", f} + uris); return; }
     }
