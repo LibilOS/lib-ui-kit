@@ -1,6 +1,7 @@
 // Solo para las pruebas: busca, toca, escribe y lee lo que se ve en una ventana.
 #pragma once
 #include <QGuiApplication>
+#include <QElapsedTimer>
 #include <QInputMethodEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -12,6 +13,9 @@
 #include <QQuickWindow>
 #include <QTimer>
 #include <functional>
+
+// Exportada por QtGui para QtTest; sin cabecera pública.
+Q_GUI_EXPORT void qt_handleMouseEvent(QWindow *, const QPointF &, const QPointF &, Qt::MouseButtons, Qt::MouseButton, QEvent::Type, Qt::KeyboardModifiers, int);
 
 namespace ensayo {
 inline void recorrer(QQuickItem *i, const QRectF &recorte, const std::function<void(QQuickItem *, const QRectF &)> &f) {
@@ -35,8 +39,10 @@ inline void raton(QQuickWindow *w, const QVariantList &ps, int paso, int fin) {
         const QPointF pt(q[0].toDouble(), q[1].toDouble());
         const auto t = i == 0 ? QEvent::MouseButtonPress : i == n ? QEvent::MouseButtonRelease : QEvent::MouseMove;
         QTimer::singleShot(i == n ? (n - 1) * paso + fin : i * paso, w, [w, pt, t] {
-            QMouseEvent e(t, pt, w->mapToGlobal(pt), t == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton, t == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton, Qt::NoModifier);
-            QCoreApplication::sendEvent(w, &e);
+            // Por el mismo camino que un ratón real: así las listas reconocen el arrastre.
+            static QElapsedTimer reloj; if (!reloj.isValid()) reloj.start();
+            const bool suelta = t == QEvent::MouseButtonRelease;
+            qt_handleMouseEvent(w, pt, w->mapToGlobal(pt), suelta ? Qt::NoButton : Qt::LeftButton, t == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton, t, Qt::NoModifier, int(reloj.elapsed()) + 1000);
         });
     }
 }

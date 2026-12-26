@@ -250,6 +250,18 @@ pub fn suena(id: &str, nombre: &str, v: &Value) -> R {
         m.can_go_previous_changed(s).await
     }).map_err(e)
 }
+/// Mientras sea verdadero, la pantalla no se apaga sola. Se suelta también si la app se cierra.
+pub fn despierta(v: bool) -> R {
+    static FRENO: Mutex<Option<zvariant::OwnedFd>> = Mutex::new(None);
+    let mut g = FRENO.lock().unwrap_or_else(|x| x.into_inner());
+    if v && g.is_none() {
+        let d = "org.freedesktop.login1";
+        *g = Some(bus::proxy(&bus::sistema()?, d, "/org/freedesktop/login1", "org.freedesktop.login1.Manager")?.call("Inhibit", &("idle", "LibilOS", "Hay un video en pantalla", "block")).map_err(e)?);
+    } else if !v {
+        *g = None;
+    }
+    Ok(())
+}
 /// Pausa todo lo que suene en otras apps; lo usa quien necesita el altavoz.
 pub fn callar_otros() -> R {
     let c = bus::sesion()?;
