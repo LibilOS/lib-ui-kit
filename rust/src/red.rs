@@ -3,7 +3,7 @@
 use crate::{e, Value, R};
 use std::{io::Write, path::Path, process::{Command, Stdio}};
 
-pub const AGENTE: &str = "LibilOS/0.1";
+pub const AGENTE: &str = "linux-mobile-app/0.1";
 fn pedir(url: &str, a: &[&str], cuerpo: Option<&str>) -> R<Vec<u8>> {
     if url.contains(['"', '\n', '\\']) {
         return Err("La dirección no es válida.".into());
