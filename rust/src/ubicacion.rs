@@ -1,0 +1,58 @@
+//! Dónde está el teléfono, preguntando a GeoClue. Solo se consulta cuando la persona lo pide.
+use crate::{bus, R};
+use std::time::{Duration, Instant};
+use zbus::zvariant::{ObjectPath, OwnedObjectPath, Value};
+
+const D: &str = "org.freedesktop.GeoClue2";
+#[derive(Clone, Copy, Debug)]
+pub struct Lugar {
+    pub lat: f64,
+    pub lon: f64,
+    /// Metros de error.
+    pub error: f64,
+}
+/// `nivel`: 4 ciudad, 6 calle, 8 exacta. `avisa` recibe cada mejora; si devuelve falso, termina.
+pub fn seguir(app: &str, nivel: u32, espera: Duration, mut avisa: impl FnMut(Lugar) -> bool) -> R {
+    let mal = |x: String| if x.contains("AccessDenied") { "La ubicación está desactivada en Ajustes.".to_string() } else if x.contains("ServiceUnknown") || x.contains("NameHasNoOwner") { "Falta el servicio de ubicación.".into() } else { bus::explicar(&x) };
+    let c = bus::sistema()?;
+    let m = bus::proxy(&c, D, "/org/freedesktop/GeoClue2/Manager", &format!("{D}.Manager"))?;
+    let p: OwnedObjectPath = m.call("CreateClient", &()).map_err(|x| mal(x.to_string()))?;
+    let i = format!("{D}.Client");
+    bus::poner(&c, D, p.as_str(), &i, "DesktopId", Value::from(app))?;
+    bus::poner(&c, D, p.as_str(), &i, "RequestedAccuracyLevel", Value::from(nivel))?;
+    let k = bus::proxy(&c, D, p.as_str(), &i)?;
+    k.call::<_, _, ()>("Start", &()).map_err(|x| mal(x.to_string()))?;
+    let (t, mut antes) = (Instant::now(), String::new());
+    let mut hubo = false;
+    let r = loop {
+        let l = bus::ruta(&bus::props(&c, D, p.as_str(), &i)?, "Location");
+        if l.len() > 1 && l != antes {
+            let v = bus::props(&c, D, &l, &format!("{D}.Location"))?;
+            let f = |k: &str| v.get(k).and_then(|x| f64::try_from(x.clone()).ok());
+            if let (Some(lat), Some(lon)) = (f("Latitude"), f("Longitude")) {
+                hubo = true;
+                if !avisa(Lugar { lat, lon, error: f("Accuracy").unwrap_or(0.0) }) {
+                    break Ok(());
+                }
+            }
+            antes = l;
+        }
+        if t.elapsed() > espera {
+            break if hubo { Ok(()) } else { Err("No se pudo encontrar tu ubicación. Prueba cerca de una ventana.".into()) };
+        }
+        std::thread::sleep(Duration::from_millis(400));
+    };
+    let _ = k.call::<_, _, ()>("Stop", &());
+    if let Ok(o) = ObjectPath::try_from(p.as_str()) {
+        let _ = m.call::<_, _, ()>("DeleteClient", &(o,));
+    }
+    r
+}
+pub fn ahora(app: &str, nivel: u32) -> R<Lugar> {
+    let mut l = None;
+    seguir(app, nivel, Duration::from_secs(25), |x| {
+        l = Some(x);
+        false
+    })?;
+    l.ok_or_else(|| "No se pudo encontrar tu ubicación.".into())
+}

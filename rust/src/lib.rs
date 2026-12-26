@@ -6,6 +6,8 @@ pub mod contactos;
 pub mod medios;
 pub mod texto;
 pub mod tipos;
+pub mod red;
+pub mod ubicacion;
 pub mod widget;
 
 pub use jiff;
