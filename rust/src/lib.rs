@@ -7,6 +7,7 @@ pub mod medios;
 pub mod texto;
 pub mod tipos;
 pub mod red;
+mod cercania;
 pub mod ubicacion;
 pub mod widget;
 
