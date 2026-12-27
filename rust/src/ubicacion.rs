@@ -11,7 +11,7 @@ pub struct Lugar {
     /// Metros de error.
     pub error: f64,
 }
-/// `nivel`: 4 ciudad, 6 calle, 8 exacta. `avisa` recibe cada mejora; si devuelve falso, termina.
+/// `nivel`: siempre 8, exacta: LibilOS solo usa el GPS y GeoClue no lo enciende para menos. `avisa` recibe cada mejora; si devuelve falso, termina.
 pub fn seguir(app: &str, nivel: u32, espera: Duration, mut avisa: impl FnMut(Lugar) -> bool) -> R {
     // La respuesta de la persona se revisa también aquí, no solo en la ventana.
     if crate::leer_json(&crate::datos().join("permisos.json"))[format!("{app}.desktop")]["ubicacion"] != true {
@@ -54,7 +54,7 @@ pub fn seguir(app: &str, nivel: u32, espera: Duration, mut avisa: impl FnMut(Lug
 }
 pub fn ahora(app: &str, nivel: u32) -> R<Lugar> {
     let mut l = None;
-    seguir(app, nivel, Duration::from_secs(25), |x| {
+    seguir(app, nivel, Duration::from_secs(120), |x| {
         l = Some(x);
         false
     })?;
