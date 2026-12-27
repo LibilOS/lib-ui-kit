@@ -100,7 +100,7 @@ pub fn video(p: &Path) -> Value {
     let m = cache().join("miniaturas").join(format!("{}.jpg", huella(&format!("{}{:?}", p.display(), fs::metadata(p).and_then(|m| m.modified()).ok()))));
     if !m.exists() && s.is_object() {
         let _ = fs::create_dir_all(m.with_file_name(""));
-        let _ = Command::new("ffmpeg").args(["-v", "error", "-y", "-ss", &format!("{:.1}", (dur * 0.1).min(10.0)), "-i"]).arg(p).args(["-frames:v", "1", "-vf", "scale='min(480,iw)':-2", "-q:v", "4"]).arg(&m).status();
+        let _ = Command::new("ffmpeg").args(["-v", "error", "-y", "-ss", &format!("{:.1}", (dur * 0.1).min(10.0)), "-i"]).arg(p).args(["-frames:v", "1", "-vf", "scale='min(480,iw)':-2:out_range=full,format=yuvj420p", "-q:v", "4"]).arg(&m).status();
     }
     json!({"dur": dur, "w": w, "a": h, "cod": s["codec_name"], "mini": if m.exists() { json!(m) } else { json!("") }})
 }
