@@ -9,6 +9,7 @@ pub mod tipos;
 pub mod red;
 mod cercania;
 pub mod ubicacion;
+pub mod vibra;
 pub mod widget;
 
 pub use jiff;
