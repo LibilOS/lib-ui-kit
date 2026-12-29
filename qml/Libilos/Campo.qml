@@ -13,7 +13,7 @@ Pieza {
     property alias entrada: e
     signal aceptar()
     signal editado()
-    function enfocar() { e.forceActiveFocus() }
+    function enfocar() { if (e.activeFocus) { if (typeof sistema !== "undefined") sistema.mostrarTeclado() } else e.forceActiveFocus() }
     r: 22; color: Tema.campo; implicitHeight: Math.max(56, e.implicitHeight + 24); height: implicitHeight
     border.width: foco ? 2 : Tema.linea; border.color: foco ? Tema.encendido : Tema.borde
     Trazo { id: ic; visible: c.icono; d: c.icono; x: 16; anchors.verticalCenter: parent.verticalCenter; color: Tema.suave }
@@ -21,9 +21,10 @@ Pieza {
         font.pixelSize: Tema.f(18); color: Tema.texto; selectionColor: Tema.encendido; selectedTextColor: Tema.sobreEncendido; selectByMouse: true
         echoMode: c.secreto && !c.ver ? TextInput.Password : TextInput.Normal; inputMethodHints: c.clase | (c.secreto ? Qt.ImhSensitiveData | Qt.ImhNoPredictiveText : 0)
         onAccepted: c.aceptar(); onTextEdited: c.editado(); Accessible.name: c.pista
-        Texto { visible: !e.text && !e.preeditText; text: c.pista; t: 18; color: Tema.suave; wrapMode: Text.NoWrap; elide: Text.ElideRight; width: parent.width } }
+        Texto { visible: !e.text && !e.preeditText; text: c.pista; t: 18; color: Tema.suave; wrapMode: Text.NoWrap; elide: Text.ElideRight; width: parent.width }
+        TapHandler { property bool ya: false; onPressedChanged: if (pressed) ya = e.activeFocus; onTapped: if (ya && typeof sistema !== "undefined") sistema.mostrarTeclado() } }
     Item { id: der; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } height: parent.height; width: c.secreto ? ojo.width : borra.visible ? 24 : 0
         Texto { id: ojo; visible: c.secreto; anchors.verticalCenter: parent.verticalCenter; text: c.ver ? "Ocultar" : "Ver"; t: 16; font.weight: Font.DemiBold; MouseArea { anchors.fill: parent; anchors.margins: -14; onClicked: c.ver = !c.ver } }
-        Trazo { id: borra; visible: !c.secreto && e.text; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; d: "M6 6l12 12M18 6L6 18"; color: Tema.suave; MouseArea { anchors.fill: parent; anchors.margins: -14; onClicked: { e.clear(); c.editado(); e.forceActiveFocus() } } } }
-    MouseArea { anchors.fill: parent; z: -1; onClicked: e.forceActiveFocus() }
+        Trazo { id: borra; visible: !c.secreto && e.text; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; d: "M6 6l12 12M18 6L6 18"; color: Tema.suave; MouseArea { anchors.fill: parent; anchors.margins: -14; onClicked: { e.clear(); c.editado(); c.enfocar() } } } }
+    MouseArea { anchors.fill: parent; z: -1; onClicked: c.enfocar() }
 }

@@ -5,6 +5,9 @@
 // Anfitrión de las apps de LibilOS: abre la interfaz QML de una app y la une con su núcleo,
 // que es otro proceso. Hablan con una línea de JSON por mensaje.
 #include <QClipboard>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QDir>
 #include <QFile>
 #include <QFileSystemWatcher>
@@ -76,6 +79,11 @@ public:
     QVariantMap tema() const { return leer(carpeta + "/shell.json"); }
     Q_INVOKABLE void copiar(const QString &t) { QGuiApplication::clipboard()->setText(t); }
     Q_INVOKABLE QString pegar() { return QGuiApplication::clipboard()->text(); }
+    Q_INVOKABLE void mostrarTeclado() {
+        QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(
+            QStringLiteral("org.libilos.Teclado"), QStringLiteral("/org/libilos/Teclado"),
+            QStringLiteral("org.libilos.Teclado"), QStringLiteral("Mostrar")));
+    }
     Q_INVOKABLE void abrir(const QString &que) { correr({"open", que}); }
     // Mismo archivo que muestra Ajustes en Privacidad: {"id.desktop": {"camara": true}}.
     Q_INVOKABLE QString permiso(const QString &cual) const {
