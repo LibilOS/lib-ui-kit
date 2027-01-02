@@ -1,7 +1,9 @@
 //! Piezas comunes de los núcleos de las apps de LibilOS.
 //! Un núcleo recibe órdenes por la entrada estándar y contesta por la salida, una línea de JSON por mensaje.
 pub mod alarmas;
+pub mod bt;
 pub mod bus;
+pub mod proxy;
 pub mod contactos;
 pub mod medios;
 pub mod texto;
@@ -28,7 +30,15 @@ pub fn e<E: std::fmt::Display>(x: E) -> String {
     x.to_string()
 }
 
+static SALIDA: std::sync::OnceLock<fn(Value)> = std::sync::OnceLock::new();
+/// Para quien no habla por la salida estándar, como la Shell.
+pub fn salida(f: fn(Value)) {
+    let _ = SALIDA.set(f);
+}
 pub fn emitir(v: Value) {
+    if let Some(f) = SALIDA.get() {
+        return f(v);
+    }
     let mut s = std::io::stdout().lock();
     let _ = writeln!(s, "{v}").and_then(|()| s.flush());
 }

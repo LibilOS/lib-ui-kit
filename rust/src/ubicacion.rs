@@ -79,8 +79,12 @@ pub fn seguir_mientras(app: &str, nivel: u32, espera: Duration, activo: impl Fn(
     r
 }
 pub fn ahora(app: &str, nivel: u32) -> R<Lugar> {
+    primera(app, nivel, Duration::from_secs(120))
+}
+/// La primera posición, con su propia espera. Recién encendido el teléfono, el GPS puede necesitar varios minutos.
+pub fn primera(app: &str, nivel: u32, espera: Duration) -> R<Lugar> {
     let mut l = None;
-    seguir(app, nivel, Duration::from_secs(120), |x| {
+    seguir(app, nivel, espera, |x| {
         l = Some(x);
         false
     })?;

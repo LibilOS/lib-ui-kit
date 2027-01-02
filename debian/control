@@ -8,6 +8,6 @@ Rules-Requires-Root: no
 
 Package: libilos-kit
 Architecture: arm64
-Depends: ${shlibs:Depends}, ${misc:Depends}, qt6-wayland, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtquick-shapes, libglib2.0-bin
+Depends: ${shlibs:Depends}, ${misc:Depends}, qt6-wayland, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtquick-shapes, qml6-module-qtquick-effects, libglib2.0-bin
 Description: Componentes comunes de las apps de LibilOS
  Anfitrión que abre las apps, tema Mosaico y piezas de interfaz.

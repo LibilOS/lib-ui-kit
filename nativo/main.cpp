@@ -84,6 +84,11 @@ public:
             QStringLiteral("org.libilos.Teclado"), QStringLiteral("/org/libilos/Teclado"),
             QStringLiteral("org.libilos.Teclado"), QStringLiteral("Mostrar")));
     }
+    Q_INVOKABLE void ocultarTeclado() {
+        QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(
+            QStringLiteral("org.libilos.Teclado"), QStringLiteral("/org/libilos/Teclado"),
+            QStringLiteral("org.libilos.Teclado"), QStringLiteral("Ocultar")));
+    }
     Q_INVOKABLE void abrir(const QString &que) { correr({"open", que}); }
     // Mismo archivo que muestra Ajustes en Privacidad: {"id.desktop": {"camara": true}}.
     Q_INVOKABLE QString permiso(const QString &cual) const {
@@ -141,7 +146,7 @@ private:
     QFileSystemWatcher v;
 };
 
-// Imágenes recortadas y con las esquinas del sistema, decodificadas al tamaño que se verá.
+// Imágenes recortadas y con las cuatro esquinas redondas, decodificadas al tamaño que se verá.
 // El id es base64url de «ruta|ancho|alto|radio|ajuste».
 class Fotos : public QQuickImageProvider {
 public:
@@ -163,7 +168,7 @@ public:
         QImage f(w, h, QImage::Format_ARGB32_Premultiplied); f.fill(Qt::transparent);
         const QSize e = i.size().scaled(w, h, Qt::KeepAspectRatioByExpanding);
         QPainter d(&f); d.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-        const qreal b = r * 0.33;
+        const qreal b = r;
         QPainterPath c; c.moveTo(r, 0); c.lineTo(w - r, 0); c.arcTo(w - 2 * r, 0, 2 * r, 2 * r, 90, -90); c.lineTo(w, h - r); c.arcTo(w - 2 * r, h - 2 * r, 2 * r, 2 * r, 0, -90); c.lineTo(b, h); c.arcTo(0, h - 2 * b, 2 * b, 2 * b, 270, -90); c.lineTo(0, r); c.arcTo(0, 0, 2 * r, 2 * r, 180, -90); c.closeSubpath();
         // Pintar con la imagen como relleno suaviza el borde; recortar no.
         QTransform m; m.translate((w - e.width()) / 2.0, (h - e.height()) / 2.0); m.scale(e.width() / qreal(i.width()), e.height() / qreal(i.height()));
@@ -193,6 +198,11 @@ int main(int argc, char **argv) {
     }
     const QString kit = qEnvironmentVariable("LIBILOS_KIT", "/usr/share/libilos/kit");
     if (const int f = QFontDatabase::addApplicationFont(kit + "/fuentes/Gabarito.ttf"); f >= 0) a.setFont(QFont(QFontDatabase::applicationFontFamilies(f).value(0)));
+    // La que se eligió en Ajustes, si sigue instalada.
+    if (QFile p(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/libilos/shell.json"); p.open(QIODevice::ReadOnly)) {
+        const QString q = QJsonDocument::fromJson(p.readAll()).object()["fuente"].toString();
+        if (!q.isEmpty() && QFontDatabase::hasFamily(q)) a.setFont(QFont(q));
+    }
     QQuickWindow::setTextRenderType(QQuickWindow::QtTextRendering);
     // La pantalla virtual de los ensayos no admite todos los formatos sin transparencia.
     if (qEnvironmentVariableIsSet("LIBILOS_PRUEBA")) QQuickWindow::setDefaultAlphaBuffer(true);
